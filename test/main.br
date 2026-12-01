@@ -1,0 +1,3 @@
+Int foo = 9;
+
+return foo;

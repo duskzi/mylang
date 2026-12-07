@@ -34,8 +34,6 @@
 #define TKN_STRING 257
 #define TKN_NUMBER 258
 
-#include "./libs/stb_ds.h"
-
 /* All language characters */
 const char symbols[] = {
 	'!', '"', '#', '$', '%', '&', '\'', '(', ')', '*', '+', ',', '-',
@@ -44,9 +42,14 @@ const char symbols[] = {
 
 struct token {
 	int ttype;
+    int line;
 	int sublen;
 	char *substr;
 };
+
+/* Macro reduces boiler plate */
+#define push(id, len, start) \
+    arrput(tkns, ((struct token) { id, line, len, start }))
 
 struct token *tokenize(char *source) {
 
@@ -70,7 +73,7 @@ struct token *tokenize(char *source) {
 				len++;
 				i++;
 			}
-            arrput(tkns, ((struct token) { TKN_IDENTIFIER, len, start }));
+            push(TKN_IDENTIFIER, len, start);
             i--; 
 		}
 		else if (*i == '"') {
@@ -90,7 +93,7 @@ struct token *tokenize(char *source) {
                 free(source);
                 exit(1);
 			}
-            arrput(tkns, ((struct token) { TKN_STRING, len, start }));
+            push(TKN_STRING, len, start);
 		}
 		else if (isdigit(*i)) {
 			char *start = i;
@@ -99,17 +102,18 @@ struct token *tokenize(char *source) {
 				len++;
 				i++;
 			}
-            arrput(tkns, ((struct token) { TKN_NUMBER, len, start }));
+            push(TKN_NUMBER, len, start);
 			i--;
 		}
 		else {
             /**
              * If '*i' is a known symbol, we can directly insert it in 'tkns'
              * because the token type matches the char ascii value.
+             * TODO: although '*i' is ascii, check if int cast can go wrong.
              */
 			char *is_valid_symbol = (char*) memchr(symbols, *i, sizeof(symbols));
 			if (is_valid_symbol != NULL) {
-                arrput(tkns, ((struct token) { (int) *i, 1, i }));
+                push((int) *i, 1, i);
 			} else {
 				switch (*i) {
                     /* Comments */
@@ -137,8 +141,10 @@ struct token *tokenize(char *source) {
 	}
 
 	/* End of tokens */
-	arrput(tkns, ((struct token) { TKN_EOF, 0, NULL }));
+	push(TKN_EOF, 0, NULL);
 
 	/* 'tkns' must be freed later */
 	return tkns;
 }
+
+#undef push

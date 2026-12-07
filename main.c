@@ -2,17 +2,16 @@
 #include <stdlib.h>
 
 #define STB_DS_IMPLEMENTATION
+#include "libs/stb_ds.h"
 
 #include "io.c"
 #include "token.c"
-#include "libs/stb_ds.h"
 
 int main(int argc, char *argv[]) {
 
     if(argc != 2) {
-        printf("Usage:\n\n");
-        //printf("\tbarracuda <file>: Compile and run <file>\n");
-        printf("%s <file> <output>: Compiles to C\n", argv[0]);
+        printf("Usage:\n");
+        printf("\t%s <file> <output>: Compiles to C\n", argv[0]);
         //printf("\tbarracuda <file> -b <output>: Generate compiled binary\n");
         return 1;
     }

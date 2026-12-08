@@ -1,7 +1,4 @@
-# build.sh
-# Create an empty dire
-#
-
+# Create build/ if not exists
 builddir="build/"
 
 if [ ! -d $builddir ] 
@@ -10,4 +7,6 @@ then
     echo "Created build dir"
 fi
 
+echo "Compiling code..."
+echo "Please confirm if you have GCC installed"
 gcc src/main.c src/token.c -o build/mylang

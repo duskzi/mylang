@@ -49,9 +49,7 @@
 typedef struct token token_t;
 
 struct token {
-    int ttype;
-    int line;
-	int sublen;
+    int ttype, line, sublen;
 	char *substr;
 };
 

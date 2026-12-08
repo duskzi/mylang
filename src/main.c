@@ -3,9 +3,8 @@
 
 #define STB_DS_IMPLEMENTATION
 #include "libs/stb_ds.h"
-
+#include "token.h"
 #include "io.c"
-#include "token.c"
 
 int main(int argc, char *argv[]) {
 
@@ -17,7 +16,7 @@ int main(int argc, char *argv[]) {
     }
 
     char *file = readFileToStr(argv[1]);
-	struct token *tokens = tokenize(file);
+	token_t *tokens = tokenize(file);
 
 	for (int idx = 0; tokens[idx].ttype != TKN_EOF; idx++) {
 		printf("Type: %3d | Length: %2d | Substring: \"%.*s\"\n",

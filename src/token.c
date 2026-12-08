@@ -1,38 +1,10 @@
 #include <string.h>
 #include <ctype.h>
+#include <stdlib.h>
+#include <stdio.h>
 
-#define TKN_EOF 0
-#define TKN_EXCLAMATION 33
-#define TKN_DOUBLEQUOTE 34
-#define TKN_HASH 35
-#define TKN_DOLLAR 36
-#define TKN_PERCENT 37
-#define TKN_AMPERSAND 38
-#define TKN_SINGLEQUOTE 39
-#define TKN_LEFTPAR 40
-#define TKN_RIGHTPAR 41
-#define TKN_ASTERISK 42
-#define TKN_PLUS 43
-#define TKN_COMMA 44
-#define TKN_MINUS 45
-#define TKN_DOT 46
-#define TKN_SLASH 47
-#define TKN_COLON 58
-#define TKN_SEMICOLON 59
-#define TKN_LESS 60
-#define TKN_EQUAL 61
-#define TKN_GREATER 62
-#define TKN_QUESTION 63
-#define TKN_AT 64
-#define TKN_LEFTBRACKET 91
-// #define TKN_BACKSLASH 92
-#define TKN_RIGHTBRACKET 93
-#define TKN_LEFTBRACE 123
-#define TKN_RIGHTBRACE 125
-
-#define TKN_IDENTIFIER 256
-#define TKN_STRING 257
-#define TKN_NUMBER 258
+#include "libs/stb_ds.h"
+#include "token.h"
 
 /* All language characters */
 const char symbols[] = {
@@ -40,20 +12,15 @@ const char symbols[] = {
 	'.', '/', ':', ';', '<', '=', '>', '?', '@', '[', ']', '{', '}'
 };
 
-struct token {
-	int ttype;
-    int line;
-	int sublen;
-	char *substr;
-};
+static int token_pos = 0;
 
 /* Macro reduces boiler plate */
 #define push(id, len, start) \
-    arrput(tkns, ((struct token) { id, line, len, start }))
+    arrput(tkns, ((token_t) { id, line, len, start }))
 
-struct token *tokenize(char *source) {
+token_t *tokenize(char *source) {
 
-    struct token *tkns = NULL;
+    token_t *tkns = NULL;
 	char *i = source;
 	int line = 1;
 
@@ -148,3 +115,15 @@ struct token *tokenize(char *source) {
 }
 
 #undef push
+
+void advance(token_t *tkns) {
+	token_pos++;
+}
+
+token_t peek(token_t *tkns) {
+	return tkns[token_pos];
+}
+
+int check(token_t *tkns, int ttype) {
+	return peek(tkns).ttype == ttype;
+}

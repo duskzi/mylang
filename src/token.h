@@ -59,9 +59,12 @@ struct token {
 	char *substr;
 };
 
-token_t *tokenize(char *source);
+token_t *tokenize(char *file);
 void advance(token_t *tkns);
-token_t peek(token_t *tkns);
+token_t *peek_offset(token_t *tkns, int offset);
+token_t *peek(token_t *tkns);
+token_t *previous(token_t *tkns);
 int check(token_t *tkns, int ttype);
+int match(token_t *tkns, int argc, ...);
 
 #endif /* MYLANG_TOKEN_H */

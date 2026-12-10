@@ -9,5 +9,4 @@ fi
 
 echo "Compiling code..."
 echo "Please confirm if you have GCC installed"
-gcc src/main.c src/token.c src/arena.c -o build/mylang
-echo "Code compiled sucessfully, or is it?"
+gcc src/main.c src/token.c src/arena.c src/ast.c -o build/mylang

@@ -2,6 +2,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <stdarg.h>
 
 #include "libs/stb_ds.h"
 #include "token.h"
@@ -14,6 +15,9 @@ const char symbols[] = {
 
 static int token_pos = 0;
 
+/** 
+ * DO NOT use these macros outside 'tokenize'
+ */
 #define push(id, len, start) \
     arrput(tkns, ((token_t) { id, line, len, start }))
 
@@ -130,15 +134,49 @@ token_t *tokenize(char *source) {
 }
 
 #undef push
+#undef match2
 
-void advance(token_t *tkns) {
-	token_pos++;
+static inline void assert_bounds(token_t *tkns, int access_pos, const char *msg) {
+	if(arrlen(tkns) < access_pos || access_pos < 0) {
+		printf(msg);
+		exit(1);
+	}
 }
 
-token_t peek(token_t *tkns) {
-	return tkns[token_pos];
+void advance(token_t *tkns) {
+	assert_bounds(tkns, ++token_pos, "Advance 'pos' reached out of bounds");
+}
+
+token_t *peek_offset(token_t *tkns, int offset) {
+	assert_bounds(tkns, token_pos + offset, "Peek offset accessed out of bounds");
+	return &tkns[token_pos + offset];
+}
+
+token_t *peek(token_t *tkns) {
+	/* Peek do not increment 'pos' so no bound check */
+	return &tkns[token_pos];
+}
+
+token_t *previous(token_t *tkns) {
+	assert_bounds(tkns, token_pos-1, "Advance 'pos' reached out of bounds");
+	return &tkns[token_pos-1];
 }
 
 int check(token_t *tkns, int ttype) {
-	return peek(tkns).ttype == ttype;
+	return peek(tkns)->ttype == ttype;
 }
+
+int match(token_t *tkns, int argc, ...) {
+	va_list args;
+	va_start(args, argc);
+
+	for (int i = 0; i < argc; i++) {
+        if(check(tkns, va_arg(args, int))) {
+			return 1;
+		}
+	}
+
+	va_end(args);
+	return -1;
+}
+

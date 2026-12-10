@@ -14,9 +14,11 @@ const char symbols[] = {
 
 static int token_pos = 0;
 
-/* Macro reduces boiler plate */
 #define push(id, len, start) \
     arrput(tkns, ((token_t) { id, line, len, start }))
+
+#define match2(char1, char2) \
+    (*i == char1 && *(i+1) == char2)
 
 token_t *tokenize(char *source) {
 
@@ -48,7 +50,7 @@ token_t *tokenize(char *source) {
 			int len = 1;
 			i++;
 			while (*i != '\0' && *i != '"') {
-			    /* Multiline strings */
+			    /* Multiline strings TODO: check if lang support """ thing */
 				if (*i == '\n') line++; 
 				len++;
 				i++;
@@ -72,7 +74,20 @@ token_t *tokenize(char *source) {
             push(TKN_NUMBER, len, start);
 			i--;
 		}
-		else {
+		else if (match2('=', '=')) {
+            push(TKN_DEQUAL, 2, i), i++;
+        }
+        else if (match2('!', '=')) {
+            push(TKN_NOTEQUAL, 2, i), i++;
+        }
+        else if (match2('<', '=')) {
+            push(TKN_GREATEQUAL, 2, i), i++;
+        }
+        else if (match2('>', '=')) {
+            push(TKN_LESSEQUAL, 2, i), i++;
+        }
+        else {
+            
             /**
              * If '*i' is a known symbol, we can directly insert it in 'tkns'
              * because the token type matches the char ascii value.

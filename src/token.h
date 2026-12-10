@@ -42,9 +42,15 @@
 #define TKN_LEFTBRACE 123
 #define TKN_RIGHTBRACE 125
 
-#define TKN_IDENTIFIER 256
-#define TKN_STRING 257
-#define TKN_NUMBER 258
+/* Use 'match2' on multichar tokens*/
+#define TKN_DEQUAL 249      // ==
+#define TKN_NOTEQUAL 250    // !=
+#define TKN_GREATEQUAL 251  // <=
+#define TKN_LESSEQUAL 252   // >=
+
+#define TKN_IDENTIFIER 253
+#define TKN_STRING 254
+#define TKN_NUMBER 255
 
 typedef struct token token_t;
 

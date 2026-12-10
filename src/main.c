@@ -18,12 +18,14 @@ int main(int argc, char *argv[]) {
     char *file = readFileToStr(argv[1]);
 	token_t *tokens = tokenize(file);
 
-	for (int idx = 0; tokens[idx].ttype != TKN_EOF; idx++) {
+	while(!check(tokens, TKN_EOF)) {
 		printf("Type: %3d | Length: %2d | Substring: \"%.*s\"\n",
-		       tokens[idx].ttype,
-		       tokens[idx].sublen,
-		       tokens[idx].sublen,
-		       tokens[idx].substr);
+		       tokens[getidx(tokens)].ttype,
+		       tokens[getidx(tokens)].sublen,
+		       tokens[getidx(tokens)].sublen,
+		       tokens[getidx(tokens)].substr);
+		
+		advance(tokens);
 	}
 
 	arrfree(tokens);

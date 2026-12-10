@@ -66,5 +66,6 @@ token_t *peek(token_t *tkns);
 token_t *previous(token_t *tkns);
 int check(token_t *tkns, int ttype);
 int match(token_t *tkns, int argc, ...);
+int getidx(token_t *tkns);
 
 #endif /* MYLANG_TOKEN_H */

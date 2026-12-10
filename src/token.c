@@ -137,7 +137,7 @@ token_t *tokenize(char *source) {
 #undef match2
 
 static inline void assert_bounds(token_t *tkns, int access_pos, const char *msg) {
-	if(arrlen(tkns) < access_pos || access_pos < 0) {
+	if(arrlen(tkns) <= access_pos || access_pos < 0) {
 		printf(msg);
 		exit(1);
 	}
@@ -153,7 +153,7 @@ token_t *peek_offset(token_t *tkns, int offset) {
 }
 
 token_t *peek(token_t *tkns) {
-	/* Peek do not increment 'pos' so no bound check */
+	assert_bounds(tkns, token_pos, "Peek accessed out of bounds");
 	return &tkns[token_pos];
 }
 
@@ -172,6 +172,7 @@ int match(token_t *tkns, int argc, ...) {
 
 	for (int i = 0; i < argc; i++) {
         if(check(tkns, va_arg(args, int))) {
+			va_end(args);
 			return 1;
 		}
 	}
@@ -180,3 +181,6 @@ int match(token_t *tkns, int argc, ...) {
 	return -1;
 }
 
+int getidx(token_t *tkns) {
+	return token_pos;
+}

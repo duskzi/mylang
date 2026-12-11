@@ -36,7 +36,7 @@ struct node {
     };
 };
 
-parser_init(parser_t *parser, token_t *tkns, arena_t arena) {
+void parser_init(parser_t *parser, token_t *tkns, arena_t arena) {
     parser->tkns = tkns;
     parser->arena = arena;
 }

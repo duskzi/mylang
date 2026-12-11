@@ -185,3 +185,21 @@ int match(token_t *tkns, int argc, ...) {
 int getidx(token_t *tkns) {
 	return token_pos;
 }
+
+void parse_error(token_t *tkn, const char *msg) {
+    if (tkn->ttype == TKN_EOF) {
+        fprintf(stderr, "line %d: error at end of file: %s\n", tkn->line, msg);
+	}
+	else {
+        fprintf(stderr, "line %d: error at '%.*s': %s\n", tkn->line, tkn->sublen, tkn->substr, msg);
+	}
+    exit(1);
+}
+
+void consume(parser_t *p, int ttype, const char *msg) {
+    if (check(p->tkns, ttype)) {
+        advance(p->tkns);
+        return;
+    }
+    parse_error(p, peek(p->tkns), msg);
+}

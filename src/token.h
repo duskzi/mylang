@@ -67,5 +67,7 @@ token_t *previous(token_t *tkns);
 int check(token_t *tkns, int ttype);
 int match(token_t *tkns, int argc, ...);
 int getidx(token_t *tkns);
+void consume(parser_t *p, int ttype, const char *errmsg);
+void parse_error(token_t tkn, const char *errmsg);
 
 #endif /* MYLANG_TOKEN_H */

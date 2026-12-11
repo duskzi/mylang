@@ -1,12 +1,21 @@
 # Create build/ if not exists
 builddir="build/"
-
 if [ ! -d $builddir ] 
 then 
     mkdir build/
-    echo "Created build dir"
+    echo "Created build directory"
 fi
 
-echo "Compiling code..."
-echo "Please confirm if you have GCC installed"
-gcc src/main.c src/token.c src/arena.c src/ast.c -o build/mylang
+# Empty build/ directory
+cd $builddir
+rm -rf -- *
+cd ..
+
+# Try compiling the code, if not, exit
+compile=(gcc src/main.c src/token.c src/arena.c src/ast.c -o "$builddir/mylang")
+if "${compile[@]}"; then
+    echo "Code compiled to $builddir"
+else
+    printf '\033[0;31mCompilation failed! Check the errors above and confirm GCC is installed.\033[0m\n'
+    exit 1
+fi

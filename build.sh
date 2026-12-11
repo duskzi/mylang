@@ -12,7 +12,7 @@ rm -rf -- *
 cd ..
 
 # Try compiling the code, if not, exit
-compile=(gcc src/main.c src/token.c src/arena.c src/ast.c -o "$builddir/mylang")
+compile=(gcc src/main.c src/token.c src/libs/arena.c src/ast.c src/libs/sstr.c -o "$builddir/mylang")
 if "${compile[@]}"; then
     echo "Code compiled to $builddir"
 else

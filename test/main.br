@@ -1,5 +1,5 @@
 int foo = 0;
-|THIS SHOULD NOT BE TOKENIZED
+| THIS SHOULD NOT BE TOKENIZED
 if (foo == 0)
 >= <=
 return foo;

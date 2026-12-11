@@ -7,11 +7,9 @@
 #include "io.c"
 
 int main(int argc, char *argv[]) {
-
     if(argc != 2) {
         printf("Usage:\n");
-        printf("\t%s <file> <output>: Compiles to C\n", argv[0]);
-        //printf("\tbarracuda <file> -b <output>: Generate compiled binary\n");
+        printf("\t%s <file> <output>: Compiles to C code\n", argv[0]);
         return 1;
     }
 

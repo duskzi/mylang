@@ -172,6 +172,7 @@ int match(token_t *tkns, int argc, ...) {
 
 	for (int i = 0; i < argc; i++) {
         if(check(tkns, va_arg(args, int))) {
+			advance(tkns);
 			va_end(args);
 			return 1;
 		}

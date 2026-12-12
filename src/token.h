@@ -13,7 +13,16 @@
 #ifndef MYLANG_TOKEN_H
 #define MYLANG_TOKEN_H
 
-/* Tokens type, refered as ttype */
+#include "libs/sstr.h"
+
+/**
+ * Token types
+ * Single character types matches its
+ * ascii value, e.g: '.' = '46'. It
+ * helps casting char to token and 
+ * removes a possible huge switch 
+ * statement.
+ */
 #define TKN_EOF 0
 #define TKN_EXCLAMATION 33
 #define TKN_DOUBLEQUOTE 34
@@ -34,7 +43,7 @@
 #define TKN_SEMICOLON 59
 #define TKN_LESS 60
 #define TKN_EQUAL 61
-#define TKN_GREATER 62
+#define TKN_GREAT 62
 #define TKN_QUESTION 63
 #define TKN_AT 64
 #define TKN_LEFTBRACKET 91
@@ -42,11 +51,10 @@
 #define TKN_LEFTBRACE 123
 #define TKN_RIGHTBRACE 125
 
-/* Use 'match2' on multichar tokens */
 #define TKN_DEQUAL 249        /* == */
 #define TKN_NOTEQUAL 250      /* != */
-#define TKN_GREATEREQUAL 251    /* <= */
-#define TKN_LESSEQUAL 252     /* >= */
+#define TKN_GREATEQUAL 251    /* >= */
+#define TKN_LESSEQUAL 252     /* <= */
 
 #define TKN_IDENTIFIER 253
 #define TKN_STRING 254
@@ -55,8 +63,8 @@
 typedef struct token token_t;
 
 struct token {
-    int ttype, line, sublen;
-	char *substr;
+    str_t value;
+    int ttype, line;
 };
 
 token_t *tokenize(char *file);
@@ -67,7 +75,7 @@ token_t *previous(token_t *tkns);
 int check(token_t *tkns, int ttype);
 int match(token_t *tkns, int argc, ...);
 int getidx(token_t *tkns);
-void consume(parser_t *p, int ttype, const char *errmsg);
-void parse_error(token_t tkn, const char *errmsg);
+void consume(token_t *tkns, int ttype, const char *errmsg);
+void parse_error(token_t *tkn, const char *errmsg);
 
 #endif /* MYLANG_TOKEN_H */

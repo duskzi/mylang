@@ -18,8 +18,8 @@ static int token_pos = 0;
 /** 
  * DO NOT use these macros outside 'tokenize'
  */
-#define push(id, len, start) \
-    arrput(tkns, ((token_t) { id, line, len, start }))
+#define push(ttype, len, start) \
+    arrput(tkns, ((token_t) { (str_t){ start, len }, ttype, line }))
 
 #define match2(char1, char2) \
     (*i == char1 && *(i+1) == char2)
@@ -138,7 +138,7 @@ token_t *tokenize(char *source) {
 
 static inline void assert_bounds(token_t *tkns, int access_pos, const char *msg) {
 	if(arrlen(tkns) <= access_pos || access_pos < 0) {
-		printf(msg);
+		puts(msg);
 		exit(1);
 	}
 }
@@ -191,15 +191,15 @@ void parse_error(token_t *tkn, const char *msg) {
         fprintf(stderr, "line %d: error at end of file: %s\n", tkn->line, msg);
 	}
 	else {
-        fprintf(stderr, "line %d: error at '%.*s': %s\n", tkn->line, tkn->sublen, tkn->substr, msg);
+        fprintf(stderr, "line %d: error at '%.*s': %s\n", tkn->line, tkn->value.len, tkn->value.start, msg);
 	}
     exit(1);
 }
 
-void consume(parser_t *p, int ttype, const char *msg) {
-    if (check(p->tkns, ttype)) {
-        advance(p->tkns);
+void consume(token_t *tkns, int ttype, const char *msg) {
+    if (check(tkns, ttype)) {
+        advance(tkns);
         return;
     }
-    parse_error(p, peek(p->tkns), msg);
+    parse_error(peek(tkns), msg);
 }

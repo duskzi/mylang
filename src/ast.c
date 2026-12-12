@@ -138,7 +138,7 @@ node_t *primary(parser_t *p) {
     if (match(p->tkns, 1, TKN_IDENTIFIER)) {
         token_t *t = previous(p->tkns);
         node_t *n = node_alloc(p, N_IDENT, t->line);
-        n->ident = /* build a str_t from t->substr, t->sublen with whatever sstr.h gives you */;
+        n->ident = 0;
         return n;
     }
 

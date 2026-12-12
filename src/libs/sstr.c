@@ -12,5 +12,6 @@ int sstrlen(str_t *substr) {
 }
 
 void sstrputs(str_t *substr) {
-    printf("%*s", substr->len, substr->start);
+    printf("%.*s", substr->len, substr->start);
+    putchar('\n');
 }

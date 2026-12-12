@@ -17,12 +17,7 @@ int main(int argc, char *argv[]) {
 	token_t *tokens = tokenize(file);
 
 	while(!check(tokens, TKN_EOF)) {
-		printf("Type: %3d | Length: %2d | Substring: \"%.*s\"\n",
-		       tokens[getidx(tokens)].ttype,
-		       tokens[getidx(tokens)].sublen,
-		       tokens[getidx(tokens)].sublen,
-		       tokens[getidx(tokens)].substr);
-		
+		sstrputs(&peek(tokens)->value);
 		advance(tokens);
 	}
 

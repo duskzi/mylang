@@ -1,5 +1,1 @@
-int foo = 0;
-| THIS SHOULD NOT BE TOKENIZED
-if (foo == 0)
->= <=
-return foo;
+foo = 8 + 7 * (10 - 8)

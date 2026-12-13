@@ -27,8 +27,8 @@ struct parser {
 struct node {
     union {
         long number;
-        str_t ident;
         str_t string;
+        str_t ident;
         node_t *program;
         struct { int op; node_t *left, *right; }        binop;
         struct { int op; node_t *operand; }             unary;
@@ -40,6 +40,7 @@ struct node {
 };
 
 void parser_init(parser_t *parser, token_t *tkns, arena_t *arena);
+void node_print(node_t *node);
 node_t *node_alloc(parser_t *parser, node_e kind, int line);
 node_t *equality(parser_t *p);
 node_t *comparison(parser_t *p);

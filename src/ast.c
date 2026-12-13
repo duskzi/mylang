@@ -1,5 +1,5 @@
 #include <stdlib.h>
-
+#include <stdio.h>
 #include "ast.h"
 
 void parser_init(parser_t *parser, token_t *tkns, arena_t *arena) {
@@ -116,4 +116,26 @@ node_t *primary(parser_t *p) {
 
     //parse_error(p, peek(p->tkns), "Expect expression.");
     return NULL;
+}
+
+void node_print(node_t *node) {
+    switch(node->kind) {
+        case N_NUMBER:
+            printf("%ld\n", node->number);
+            break;
+        case N_STRING:
+            sstrputs(&node->string);
+            break;    
+        case N_IDENT:
+            sstrputs(&node->ident);
+            break;
+        case N_BINOP:
+            node_print(node->binop.left);
+            printf("%c\n", node->binop.op);
+            node_print(node->binop.right);
+            break;
+        case N_UNARY:
+            node_print(node->unary.operand);
+            printf("%c\n", node->unary.op);
+    }
 }

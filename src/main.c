@@ -17,11 +17,13 @@ int main(int argc, char *argv[]) {
     char *file = readFileToStr(argv[1]);
 	token_t *tokens = tokenize(file);
 
-	while(!check(tokens, TKN_EOF)) {
-		sstrputs(&peek(tokens)->value);
-		advance(tokens);
-	}
+	parser_t parser;
+    arena_t arena;
+    parser_init(&parser, tokens, &arena);
 
+    /* TODO: glue all parser functions to build
+    the ast and print it */
+    
 	arrfree(tokens);
 	free(file);
 

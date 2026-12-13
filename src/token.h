@@ -24,7 +24,7 @@
  * statement.
  */
 #define TKN_EOF 0
-#define TKN_EXCLAMATION 33
+#define TKN_BANG 33
 #define TKN_DOUBLEQUOTE 34
 #define TKN_HASH 35
 #define TKN_DOLLAR 36
@@ -33,7 +33,7 @@
 #define TKN_SINGLEQUOTE 39
 #define TKN_LEFTPAR 40
 #define TKN_RIGHTPAR 41
-#define TKN_ASTERISK 42
+#define TKN_STAR 42
 #define TKN_PLUS 43
 #define TKN_COMMA 44
 #define TKN_MINUS 45

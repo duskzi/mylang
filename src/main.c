@@ -4,6 +4,7 @@
 #define STB_DS_IMPLEMENTATION
 #include "libs/stb_ds.h"
 #include "token.h"
+#include "ast.h"
 #include "io.c"
 
 int main(int argc, char *argv[]) {

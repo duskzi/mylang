@@ -144,7 +144,8 @@ static inline void assert_bounds(token_t *tkns, int access_pos, const char *msg)
 }
 
 void advance(token_t *tkns) {
-	assert_bounds(tkns, ++token_pos, "Advance 'pos' reached out of bounds");
+	assert_bounds(tkns, token_pos + 1, "Advance 'pos' reached out of bounds");
+    token_pos++;
 }
 
 token_t *peek_offset(token_t *tkns, int offset) {

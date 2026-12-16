@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "ast.h"
+#include "io.h"
 
 void parser_init(parser_t *parser, token_t *tkns, arena_t *arena) {
     parser->tkns = tkns;
@@ -14,10 +15,15 @@ node_t *node_alloc(parser_t *parser, node_e kind, int line) {
     return n;
 }
 
+node_t *expression(parser_t *p) {
+    return equality(p);
+}
+
 node_t *equality(parser_t *p) {
+    printf("equality\n");
     node_t *expr = comparison(p);
 
-    while (match(p->tkns, 2, TKN_EQUAL, TKN_DEQUAL)) {
+    while (match(p->tkns, 2, TKN_DEQUAL, TKN_NOTEQUAL)) {
         token_t *operator = previous(p->tkns);
         node_t *right = comparison(p);
 
@@ -32,6 +38,7 @@ node_t *equality(parser_t *p) {
 }
 
 node_t *comparison(parser_t *p) {
+    printf("cmp\n");
     node_t *expr = term(p);
 
     while (match(p->tkns, 4, TKN_GREAT, TKN_GREATEQUAL, TKN_LESS, TKN_LESSEQUAL)) {
@@ -48,6 +55,7 @@ node_t *comparison(parser_t *p) {
 }
 
 node_t *term(parser_t *p) {
+    printf("term\n");
     node_t *expr = factor(p);
 
     while (match(p->tkns, 2, TKN_MINUS, TKN_PLUS)) {
@@ -64,6 +72,7 @@ node_t *term(parser_t *p) {
 }
 
 node_t *factor(parser_t *p) {
+    printf("factor\n");
     node_t *expr = unary(p);
 
     while (match(p->tkns, 2, TKN_SLASH, TKN_STAR)) {
@@ -80,7 +89,8 @@ node_t *factor(parser_t *p) {
 }
 
 node_t *unary(parser_t *p) {
-    while (match(p->tkns, 2, TKN_BANG, TKN_MINUS)) {
+    printf("unary\n");
+    if(match(p->tkns, 2, TKN_BANG, TKN_MINUS)) {
         token_t *operator = previous(p->tkns);
         node_t *right = unary(p);
 
@@ -109,12 +119,12 @@ node_t *primary(parser_t *p) {
     }
 
     if (match(p->tkns, 1, TKN_LEFTPAR)) {
-        //node_t *expr = expression(p);
+        node_t *expr = expression(p);
         consume(p->tkns, TKN_RIGHTPAR, "Expect ')' after expression.");
-        return NULL;
+        return expr;
     }
 
-    //parse_error(p, peek(p->tkns), "Expect expression.");
+    error("Expect expression.");
     return NULL;
 }
 

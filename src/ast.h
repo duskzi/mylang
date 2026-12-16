@@ -42,6 +42,7 @@ struct node {
 void parser_init(parser_t *parser, token_t *tkns, arena_t *arena);
 void node_print(node_t *node);
 node_t *node_alloc(parser_t *parser, node_e kind, int line);
+node_t *expression(parser_t *p);
 node_t *equality(parser_t *p);
 node_t *comparison(parser_t *p);
 node_t *term(parser_t *p);

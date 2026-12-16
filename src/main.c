@@ -5,7 +5,7 @@
 #include "libs/stb_ds.h"
 #include "token.h"
 #include "ast.h"
-#include "io.c"
+#include "io.h"
 
 int main(int argc, char *argv[]) {
     if(argc != 2) {
@@ -14,13 +14,15 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    char *file = readFileToStr(argv[1]);
+    char *file = readfiletostr(argv[1]);
 	token_t *tokens = tokenize(file);
 
 	parser_t parser;
     arena_t arena;
+    arena_init(&arena, sizeof(node_t) * 1048);
     parser_init(&parser, tokens, &arena);
 
+    node_print(expression(&parser));
     /* TODO: glue all parser functions to build
     the ast and print it */
     

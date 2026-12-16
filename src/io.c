@@ -1,11 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-/**
- * Opens 'file' and returns it as an allocated
- * C string. Must be freed later.
- */
-char *readFileToStr(char *filepath){
+char *readfiletostr(char *filepath){
 
     FILE *source = fopen(filepath, "rb");
     if (source == NULL) {
@@ -44,4 +40,9 @@ char *readFileToStr(char *filepath){
     file[length] = '\0';
     
     return file;
+}
+
+void error(const char *errmsg) {
+    fprintf(stderr, "%s\n", errmsg);
+    exit(1);
 }

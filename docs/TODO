@@ -1,0 +1,21 @@
+Global:
+    [ ] Run code formatter
+
+Parser:
+    [ ] Check error messages when consuming tokens 
+    [ ] nodelist_t constructor
+    [ ] Validate
+        [ ] Add udt support
+            [ ] class
+            [ ] collection
+            [ ] enum
+    [ ] Codegen
+        [ ] Type-based print
+
+Done:
+    [X] Lexer
+    [X] Parser
+        [X] if, else, block
+        [X] print
+
+     

@@ -1,0 +1,24 @@
+type Construtor { str obra; int valor; }
+type Arquiteto  { str nome_construcao; }
+type Pintor     { int quadros; }
+
+collection Trabalhador {
+    Construtor,
+    Arquiteto,
+    Pintor
+}
+
+Trabalhador t = Construtor("Restaurante", 9000);
+
+match t {
+    Construtor  { print(t.obra); }
+    Arquiteto   { print(t.nome_construcao); }
+    Pintor      { print(t.qudros); }
+}
+
+str opt = input("%s");
+match opt {
+    "exit"  { print("Bye"); exit(); }
+    "hello" { print("Hello, world!"); }
+    none    { print("Invalid option: %s", opt); }
+}

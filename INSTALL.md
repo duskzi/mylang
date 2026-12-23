@@ -9,14 +9,6 @@ winget install BrechtSanders.WinLibs.POSIX.UCRT
 ```
 This will install **WinLibs** that comes with a ready-to-use ```gcc``` compiler and other tools.
 
-2. You will also need ```cmake```:
-
-Open the **cmd**.
-Type: 
-```cmd
-winget install BrechtSanders.WinLibs.POSIX.UCRT
-```
-
 ## Building
 
 To build Cacto Compiler (cactoc, ctc or just cacto) follow the steps bellow:

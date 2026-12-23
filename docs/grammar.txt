@@ -1,0 +1,14 @@
+program   -> decl* EOF
+decl      -> vardecl ";" | stmt
+vardecl   -> IDENT IDENT ( "=" expr )?
+
+stmt      -> ifstmt | whilestmt | block | simple | print
+print     -> "print" primary ";"
+simple    -> expr ( "=" expr )? ";"
+block     -> "{" decl* "}"
+ifstmt    -> "if" expr block ( "else" ( ifstmt | block ) )?
+whilestmt -> "while" expr block
+
+expr      -> binary (precedence climbing)
+unary     -> ( "!" | "-" ) unary | primary
+primary   -> NUMBER | STRING | IDENT | "(" expr ")"

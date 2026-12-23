@@ -1,0 +1,13 @@
+| String are printable only variables:
+str name = "Severino";
+str last = "Almeida";
+
+| Strings cannot be compared or used in 
+| arithmetic operations:
+|   if name == last {...}     -> error!
+|   fullname = name + last    -> error!
+
+| Strings can assign from variables
+str foo = last;
+print "Severino's last name is:";
+print foo;

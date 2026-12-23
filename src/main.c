@@ -1,33 +1,107 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define STB_DS_IMPLEMENTATION
 #include "libs/stb_ds.h"
-#include "token.h"
-#include "ast.h"
-#include "io.h"
+#include "compiler/lexer.h"
+#include "compiler/parser.h"
+#include "compiler/codegen.h"
+#include "compiler/validate.h"
+
+#define CACTO_VERSION       "1.0.0"
+#define CACTO_STAGE         "unstable"
+#define CACTO_ARENA_SIZE    2048
+
+/* static helpers */
+static void print_help(const char *self);
+static int emit_c(char *srcpath, const char *outpath);
+static int compile_and_run(char *srcpath);
 
 int main(int argc, char *argv[]) {
-    if(argc != 2) {
-        printf("Usage:\n");
-        printf("\t%s <file> <output>: Compiles to C code\n", argv[0]);
+    if (argc < 2) {
+        print_help(argv[0]);
         return 1;
     }
 
-    char *file = readfiletostr(argv[1]);
-	token_t *tokens = tokenize(file);
+    const char *cmd = argv[1];
 
-	parser_t parser;
+    if (strcmp(cmd, "--help") == 0 && argc == 2) {
+        print_help(argv[0]);
+        return 0;
+    }
+    if (strcmp(cmd, "--version") == 0 && argc == 2) {
+        printf("cacto compiler %s %s\n", CACTO_STAGE, CACTO_VERSION);
+        return 0;
+    }
+    if (strcmp(cmd, "--run") == 0 && argc == 3) {
+        return compile_and_run(argv[2]);
+    }
+    if (strcmp(cmd, "--compile") == 0 && argc == 4) {
+        return emit_c(argv[2], argv[3]);
+    }
+    if (argc == 2 && cmd[0] != '-') {
+        return compile_and_run(argv[1]);
+    }
+
+    fprintf(stderr, "error: unknown command or wrong number of arguments\n\n");
+    print_help(argv[0]);
+    return 1;
+}
+
+
+/* implementation */
+static void print_help(const char *self) {
+    puts("WARNING: make sure you have cl.exe installed!");
+    printf("Usage:\n");
+    printf("  %s <source.cacto>                    Compile and run\n",          self);
+    printf("  %s --run <source.cacto>              Compile and run\n",          self);
+    printf("  %s --compile <source.cacto> <out.c>  Compiles to C\n",            self);
+    printf("  %s --version                         Print compiler version\n",   self);
+    printf("  %s --help                            Show this help\n",           self);
+}
+
+/* Cacto source -> C file. Returns 0 on success. */
+static int emit_c(char *srcpath, const char *outpath) {
+    lexer_t lexer;
+    lexer_init(&lexer, srcpath);
+    lexer_pass(&lexer);
+
     arena_t arena;
-    arena_init(&arena, sizeof(node_t) * 1048);
-    parser_init(&parser, tokens, &arena);
+    arena_init(&arena, sizeof(node_t) * CACTO_ARENA_SIZE);
 
-    node_print(expression(&parser));
-    /* TODO: glue all parser functions to build
-    the ast and print it */
-    
-	arrfree(tokens);
-	free(file);
+    parser_t parser;
+    parser_init(&parser, &lexer, &arena);
 
-	return 0;
+    node_t *ast = program(&parser);
+
+    /* NOTE: Validate also alloc type data */
+    validate(ast, lexer.path);
+
+    int status = 0;
+    FILE *out = fopen(outpath, "w");
+    if (!out) {
+        perror(outpath);
+        status = 1;
+    } else {
+        codegen_t codegen;
+        codegen_init(&codegen, out);
+        generate(&codegen, ast);
+        fclose(out);
+    }
+
+    arena_free(&arena);
+    lexer_free(&lexer);
+    return status;
+}
+
+static int compile_and_run(char *srcpath) {
+    if (emit_c(srcpath, "out.c") != 0) return 1;
+    if (system("cl /nologo out.c /Fe:out.exe > cl.log 2>&1") != 0) {
+        system("type cl.log");
+        fprintf(stderr, "error: C compilation failed\n");
+        return 1;
+    }
+
+    return system(".\\out.exe");
 }

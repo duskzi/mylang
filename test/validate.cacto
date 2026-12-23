@@ -1,0 +1,26 @@
+| Simple sum
+int i = 0;
+int sum = 0;
+while i < 5 {
+    sum = sum + i;
+    i = i + 1;
+}
+print(sum);
+
+| No inline casting
+float half = sum;
+half = half / 4;
+print(half);
+
+| Strings
+bool big = sum > 5;
+if big {
+    str msg = "BIG";
+
+    str foo = msg;
+
+    print(foo);
+} else {
+    print("small");
+}
+

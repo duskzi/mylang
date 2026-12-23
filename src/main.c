@@ -9,9 +9,20 @@
 #include "compiler/codegen.h"
 #include "compiler/validate.h"
 
-#define CACTO_VERSION       "1.0.0"
-#define CACTO_STAGE         "unstable"
-#define CACTO_ARENA_SIZE    2048
+#define CACTO_VERSION "1.0.0"
+#define CACTO_STAGE "unstable"
+#define CACTO_ARENA_SIZE 2048
+
+/* Cross-platform shell commands */
+#ifdef _WIN32
+    #define MKDIR_CMD "if not exist .temp mkdir .temp"
+    #define RMDIR_CMD "rmdir /s /q .temp"
+    #define RUN_CMD   ".temp\\out.exe"
+#else
+    #define MKDIR_CMD "mkdir -p .temp"
+    #define RMDIR_CMD "rm -rf .temp"
+    #define RUN_CMD   "./.temp/out"
+#endif
 
 /* static helpers */
 static void print_help(const char *self);
@@ -30,16 +41,20 @@ int main(int argc, char *argv[]) {
         print_help(argv[0]);
         return 0;
     }
+
     if (strcmp(cmd, "--version") == 0 && argc == 2) {
         printf("cacto compiler %s %s\n", CACTO_STAGE, CACTO_VERSION);
         return 0;
     }
+
     if (strcmp(cmd, "--run") == 0 && argc == 3) {
         return compile_and_run(argv[2]);
     }
+
     if (strcmp(cmd, "--compile") == 0 && argc == 4) {
         return emit_c(argv[2], argv[3]);
     }
+
     if (argc == 2 && cmd[0] != '-') {
         return compile_and_run(argv[1]);
     }
@@ -49,17 +64,31 @@ int main(int argc, char *argv[]) {
     return 1;
 }
 
-
 /* implementation */
 static void print_help(const char *self) {
-    puts("WARNING: make sure you have cl.exe installed!");
+    
+    /* Find the last '/' or '\' in the path */
+    const char *slash = strrchr(self, '/');
+    const char *backslash = strrchr(self, '\\');
+    const char *prog = self;
+
+    if (slash && backslash) {
+        prog = (slash > backslash ? slash : backslash) + 1;
+    } else if (slash) {
+        prog = slash + 1;
+    } else if (backslash) {
+        prog = backslash + 1;
+    }
+
+    puts("WARNING: make sure you have gcc installed!");
     printf("Usage:\n");
-    printf("  %s <source.cacto>                    Compile and run\n",          self);
-    printf("  %s --run <source.cacto>              Compile and run\n",          self);
-    printf("  %s --compile <source.cacto> <out.c>  Compiles to C\n",            self);
-    printf("  %s --version                         Print compiler version\n",   self);
-    printf("  %s --help                            Show this help\n",           self);
+    printf("  %s <source.cacto>                    Compile and run\n", prog);
+    printf("  %s --run <source.cacto>              Compile and run\n", prog);
+    printf("  %s --compile <source.cacto> <out.c>  Compiles to C\n", prog);
+    printf("  %s --version                         Print compiler version\n", prog);
+    printf("  %s --help                            Show this help\n", prog);
 }
+
 
 /* Cacto source -> C file. Returns 0 on success. */
 static int emit_c(char *srcpath, const char *outpath) {
@@ -72,7 +101,6 @@ static int emit_c(char *srcpath, const char *outpath) {
 
     parser_t parser;
     parser_init(&parser, &lexer, &arena);
-
     node_t *ast = program(&parser);
 
     /* NOTE: Validate also alloc type data */
@@ -96,12 +124,20 @@ static int emit_c(char *srcpath, const char *outpath) {
 }
 
 static int compile_and_run(char *srcpath) {
-    if (emit_c(srcpath, "out.c") != 0) return 1;
-    if (system("cl /nologo out.c /Fe:out.exe > cl.log 2>&1") != 0) {
-        system("type cl.log");
-        fprintf(stderr, "error: C compilation failed\n");
+    system(MKDIR_CMD);
+
+    if (emit_c(srcpath, ".temp/out.c") != 0) {
+        system(RMDIR_CMD);
         return 1;
     }
 
-    return system(".\\out.exe");
+    if (system("gcc .temp/out.c -o .temp/out") != 0) {
+        fprintf(stderr, "error: C compilation failed\n");
+        system(RMDIR_CMD);
+        return 1;
+    }
+
+    int code = system(RUN_CMD);
+    system(RMDIR_CMD);
+    return code;
 }

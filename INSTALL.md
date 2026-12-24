@@ -27,3 +27,19 @@ Note: Please check if you gave ```build.sh``` execute permission. (```chmod +x b
 
 The executable (cacto) shall be in ```build/```.
 
+## Running
+
+Execute the program by calling:
+
+```bash
+<cacto> <source.cacto>
+```
+
+Where ```cacto``` is the compiled program path and ```source.cacto``` is the file to be compiled and runned.
+
+To see the avaliable commands type:
+
+```bash
+cacto --help
+```
+

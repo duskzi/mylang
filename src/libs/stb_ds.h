@@ -1,7 +1,7 @@
-/* stb_ds_array.h - dynamic arrays only, stripped from stb_ds.h v0.98
-   public domain data structures - Sean Barrett 2019
-   License at end of file. */
-
+/*  stb_ds_array.h - dynamic arrays only, stripped from stb_ds.h v0.98
+    public domain data structures - Sean Barrett 2019
+    License at end of file. 
+*/
 #ifndef INCLUDE_STB_DS_ARRAY_H
 #define INCLUDE_STB_DS_ARRAY_H
 
@@ -39,16 +39,8 @@
 #define STBDS_FREE(c,p)      free(p)
 #endif
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 extern void * stbds_arrgrowf(void *a, size_t elemsize, size_t addlen, size_t min_cap);
 extern void   stbds_arrfreef(void *a);
-
-#ifdef __cplusplus
-}
-#endif
 
 #define stbds_header(t)  ((stbds_array_header *) (t) - 1)
 
@@ -84,13 +76,7 @@ typedef struct
   size_t capacity;
 } stbds_array_header;
 
-#ifdef __cplusplus
-template<class T> static T * stbds_arrgrowf_wrapper(T *a, size_t elemsize, size_t addlen, size_t min_cap) {
-  return (T*)stbds_arrgrowf((void *)a, elemsize, addlen, min_cap);
-}
-#else
 #define stbds_arrgrowf_wrapper stbds_arrgrowf
-#endif
 
 #endif // INCLUDE_STB_DS_ARRAY_H
 

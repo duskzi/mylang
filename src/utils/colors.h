@@ -5,9 +5,10 @@
 
 #define RED         "\x1b[31m"
 #define GREEN       "\x1b[32m"
-#define YELLOW      "\x1b[33m"
 #define BLUE        "\x1b[34m"
 #define PINK        "\x1b[38;5;199m"
+#define BG_GREEN    "\x1b[48;5;22m"
+#define WHITE       "\x1b[38;5;231m"
 
 #define BOLD        "\x1b[1m"
 

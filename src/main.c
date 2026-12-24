@@ -8,6 +8,7 @@
 #include "compiler/parser.h"
 #include "compiler/codegen.h"
 #include "compiler/validate.h"
+#include "utils/colors.h"
 
 #define CACTO_VERSION "1.0.0"
 #define CACTO_STAGE "unstable"
@@ -25,6 +26,7 @@
 #endif
 
 /* static helpers */
+static void print_logo(void);
 static void print_help(const char *self);
 static int emit_c(char *srcpath, const char *outpath);
 static int compile_and_run(char *srcpath);
@@ -41,21 +43,24 @@ int main(int argc, char *argv[]) {
         print_help(argv[0]);
         return 0;
     }
-
+    
     if (strcmp(cmd, "--version") == 0 && argc == 2) {
-        printf("cacto compiler %s %s\n", CACTO_STAGE, CACTO_VERSION);
+        printf("cactoc %s %s\n", CACTO_STAGE, CACTO_VERSION);
         return 0;
     }
 
     if (strcmp(cmd, "--run") == 0 && argc == 3) {
+        print_logo();
         return compile_and_run(argv[2]);
     }
 
     if (strcmp(cmd, "--compile") == 0 && argc == 4) {
+        print_logo();
         return emit_c(argv[2], argv[3]);
     }
 
     if (argc == 2 && cmd[0] != '-') {
+        print_logo();
         return compile_and_run(argv[1]);
     }
 
@@ -65,6 +70,10 @@ int main(int argc, char *argv[]) {
 }
 
 /* implementation */
+static void print_logo(void) {
+    printf(PINK BOLD "*" GREEN "C" RESET BOLD "acto Compiler " CACTO_VERSION RESET "\n");
+}
+
 static void print_help(const char *self) {
     
     /* Find the last '/' or '\' in the path */
@@ -80,7 +89,7 @@ static void print_help(const char *self) {
         prog = backslash + 1;
     }
 
-    puts("WARNING: make sure you have gcc installed!");
+    puts(RED "WARNING: " RESET "make sure you have gcc installed!");
     printf("Usage:\n");
     printf("  %s <source.cacto>                    Compile and run\n", prog);
     printf("  %s --run <source.cacto>              Compile and run\n", prog);
@@ -88,7 +97,6 @@ static void print_help(const char *self) {
     printf("  %s --version                         Print compiler version\n", prog);
     printf("  %s --help                            Show this help\n", prog);
 }
-
 
 /* Cacto source -> C file. Returns 0 on success. */
 static int emit_c(char *srcpath, const char *outpath) {

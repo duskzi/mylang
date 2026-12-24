@@ -35,7 +35,7 @@ static void gen_expr(codegen_t *cg, node_t *n) {
         emit(cg, "%ld", n->number);
         break;
     case N_STRING:
-        emit(cg, "%.*s", n->string.len, n->string.start);
+        emit(cg, "{.start[%d]=%.*s, .len=%d}", n->string.len-2, n->string.len, n->string.start, n->string.len-2);
         break;
     case N_IDENT:
         emit(cg, "%.*s", n->ident.len, n->ident.start);
@@ -167,7 +167,10 @@ void generate(codegen_t *cg, node_t *n) {
     if (!n || n->kind != N_PROGRAM)
         abort_msg("internal: codegen expects a program node");
 
-    emit(cg, "#include <stdio.h>\n\nint main(void) {\n");
+    emit(cg, "#include <stdio.h>\n");
+    emit(cg, "#include <stddef.h>\n");
+    emit(cg, "typedef struct {char *start; size_t len; } str_t;\n");
+    emit(cg, "int main(void) {\n");
     cg->indent++;
     for (node_t *d = n->program; d != NULL; d = d->next)
         gen_stmt(cg, d);

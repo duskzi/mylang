@@ -11,7 +11,7 @@
     X("bool",  T_BOOL,   "int")          \
     X("int",   T_INT,    "int")          \
     X("float", T_FLOAT,  "float")        \
-    X("str",   T_STRING, "const char *")  
+    X("str",   T_STRING, "str_t")  
 
 #define MAX_DATA_FIELD_NUM 16
 

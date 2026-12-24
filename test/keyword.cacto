@@ -1,8 +1,5 @@
 | Cacto lang supports very primtive keywords
 int foo = 9;
-if(foo < 10) {
-    print "foo is smaller than 10";
-}
 
 | Cacto supports while loop too:
 int i = 0;

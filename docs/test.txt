@@ -1,0 +1,9 @@
+    file.cacto
+
+str name = "melon";
+str foo = name;
+
+    file.c
+
+str_t name = {"melon", 5};
+str_t foo = name;

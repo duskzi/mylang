@@ -34,9 +34,14 @@ static void gen_expr(codegen_t *cg, node_t *n) {
     case N_NUMBER:
         emit(cg, "%ld", n->number);
         break;
-    case N_STRING:
-        emit(cg, "{.start[%d]=%.*s, .len=%d}", n->string.len-2, n->string.len, n->string.start, n->string.len-2);
-        break;
+case N_STRING: {
+    int len = n->string.len;            // includes the quotes
+    const char *s = n->string.start;
+    emit(cg, "(str_t){.start = ({ static char s_[sizeof(%.*s) - 1] = %.*s; s_; }), "
+             ".len = sizeof(%.*s) - 1}",
+         len, s, len, s, len, s);
+    break;
+}
     case N_IDENT:
         emit(cg, "%.*s", n->ident.len, n->ident.start);
         break;
@@ -126,12 +131,14 @@ static void gen_stmt(codegen_t *cg, node_t *n) {
         break;
     case N_PRINT:
         emitind(cg);
-        emit(cg, "printf(\"%s\\n\", ",
-             n->print.expr->type == T_STRING ? "%s" :
-             n->print.expr->type == T_FLOAT  ? "%g" : "%d");
+        if (n->print.expr->type == T_STRING) {
+            emit(cg, "print_str(");
+        } else {
+            emit(cg, "printf(\"%s\\n\", ",
+                 n->print.expr->type == T_FLOAT ? "%g" : "%d");
+        }
         gen_expr(cg, n->print.expr);
-        emit(cg, ");");
-        emit(cg, "\n");
+        emit(cg, ");\n");
         break;
     case N_IFSTMT:
         emitind(cg);
@@ -170,6 +177,7 @@ void generate(codegen_t *cg, node_t *n) {
     emit(cg, "#include <stdio.h>\n");
     emit(cg, "#include <stddef.h>\n");
     emit(cg, "typedef struct {char *start; size_t len; } str_t;\n");
+    emit(cg, "static void print_str(str_t s) { fwrite(s.start, 1, s.len, stdout); putchar('\\n'); }\n");
     emit(cg, "int main(void) {\n");
     cg->indent++;
     for (node_t *d = n->program; d != NULL; d = d->next)

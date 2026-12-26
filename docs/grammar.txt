@@ -9,6 +9,10 @@ block     -> "{" decl* "}"
 ifstmt    -> "if" expr block ( "else" ( ifstmt | block ) )?
 whilestmt -> "while" expr block
 
+function  -> "fn" IDENT params IDENT (block | ";")
+params    -> "(" (param ("," param)*)? ")"
+param     -> IDENT IDENT
+
 expr      -> binary (precedence climbing)
 unary     -> ( "!" | "-" ) unary | primary
 primary   -> NUMBER | STRING | IDENT | "(" expr ")"

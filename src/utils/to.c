@@ -31,6 +31,7 @@ tokval strtotoken(char *str, int len) {
     else if(strmatch(str, "else", len)) return TOK_ELSE;
     else if(strmatch(str, "for", len)) return TOK_FOR;
     else if(strmatch(str, "while", len)) return TOK_WHILE;
+    else if(strmatch(str, "fn", len)) return TOK_FUNC;
     return -1;
 }
 

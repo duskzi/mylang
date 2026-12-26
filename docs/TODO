@@ -3,14 +3,16 @@ Global:
 
 Parser:
     [ ] Check error messages when consuming tokens 
-    [ ] nodelist_t constructor
+    [X] nodelist_t constructor
     [ ] Validate
         [ ] Add udt support
             [ ] class
             [ ] collection
             [ ] enum
     [ ] Codegen
-        [ ] Type-based print
+        [X] Type-based print (still pretty bad)
+        [ ] Functions
+
 
 Done:
     [X] Lexer

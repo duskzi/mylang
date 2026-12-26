@@ -14,12 +14,12 @@ typedef struct parser parser_t;
     X(binop,        N_BINOP,        (tokval op; node_t *left, *right;))                         \
     X(unary,        N_UNARY,        (tokval op; node_t *operand;))                              \
     X(vardecl,      N_VARDECL,      (str_t type; node_t *name; node_t *value;))                 \
+    X(funcdecl,     N_FUNC,         (str_t name; str_t type; node_t *params; ))                 \
     X(assign,       N_ASSIGN,       (node_t *target; node_t *value;))                           \
     X(block,        N_BLOCK,        (node_t *decls;))                                           \
     X(print,        N_PRINT,        (node_t *expr;))                                            \
     X(ifstmt,       N_IFSTMT,       (node_t *expr; node_t *block; node_t *iforblock;))          \
     X(whilestmt,    N_WHILE,        (node_t *expr; node_t *block;))                             \
-    X(funcstmt,     N_FUNC,         (str_t name; str_t type; node_t *params; ))                 \
     X(param,        N_PARAM,        (str_t var; str_t type;))
 /*
 function  -> "fn" IDENT params IDENT (block | ";")

@@ -1,11 +1,15 @@
 | Cacto lang supports very primtive keywords
 int foo = 9;
 
+fn add(int n1, int n2) int {
+    return n1 + n2;
+}
+
 | Cacto supports while loop too:
 int i = 0;
 while(i < foo) {
     | Notice that print is a keyword
     | Cacto do not have a standard lib
     print i;
-    i = i + 1;
+    i = add(i, 1);
 }

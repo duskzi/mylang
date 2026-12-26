@@ -27,18 +27,51 @@ node_t *declaration(parser_t *p) {
     lexer_t *lx = p->lex;
 
     /* IDENT IDENT can only be a variable declaration */
-    if (lexer_check(lx, TOK_IDENTIFIER) &&
-        lexer_peek_offset(lx, 1)->ttype == TOK_IDENTIFIER) {
-        node_t *d = vardecl(p);
-        lexer_consume(lx, TOK_SEMICOLON, "Expect ';' after the declaration.");
-        return d;
+    if (lexer_check(lx, TOK_IDENTIFIER)) {
+        if (lexer_peek_offset(lx, 1)->ttype == TOK_IDENTIFIER) {
+            node_t *d = vardecl(p);
+            lexer_consume(lx, TOK_SEMICOLON, "Expect ';' after the variable declaration.");
+            return d;
+        }
+    }
+
+    if(lexer_check(lx, TOK_FUNC)) {
+        node_t *f = funcdecl(p);
+        lexer_consume(lx, TOK_SEMICOLON, "Expect ';' after the function declaration.");
+        return f;
     }
 
     return statement(p);
 }
 
+/*
+
+params    -> "(" (param ("," param)*)? ")"
+param     -> IDENT IDENT
+*/
+
 /* vardecl   -> IDENT IDENT ( "=" expr )? */
 node_t *vardecl(parser_t *p) {
+    lexer_t *lx = p->lex;
+
+    lexer_consume(lx, TOK_IDENTIFIER, "Expect a function name.");
+    token_t *name = lexer_previous(lx);
+
+    lexer_consume(lx, '(', "Expect '(' after function name.");
+    
+
+    node_t *ident = node_alloc(p, N_IDENT, name->line);
+    ident->ident = name->value;
+
+    node_t *decl = node_alloc(p, N_VARDECL, type->line);
+    decl->vardecl.type = type->value;
+    decl->vardecl.name = ident;
+    decl->vardecl.value = value;
+    return decl;
+}
+
+function  -> "fn" IDENT params IDENT (block | ";")
+node_t *funcdecl(parser_t *p) {
     lexer_t *lx = p->lex;
 
     lexer_consume(lx, TOK_IDENTIFIER, "Expect a type name.");

@@ -40,6 +40,7 @@ int main(int argc, char *argv[]) {
     const char *cmd = argv[1];
 
     if (strcmp(cmd, "--help") == 0 && argc == 2) {
+        print_logo();
         print_help(argv[0]);
         return 0;
     }

@@ -39,7 +39,6 @@
 #define TOK_LEFTBRACE 123
 #define TOK_RIGHTBRACE 125
 
-
 #define TOK_FUNC 242
 #define TOK_PRINT 243
 #define TOK_IF 244

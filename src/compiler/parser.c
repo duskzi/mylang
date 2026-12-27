@@ -44,34 +44,8 @@ node_t *declaration(parser_t *p) {
     return statement(p);
 }
 
-/*
-
-params    -> "(" (param ("," param)*)? ")"
-param     -> IDENT IDENT
-*/
-
 /* vardecl   -> IDENT IDENT ( "=" expr )? */
 node_t *vardecl(parser_t *p) {
-    lexer_t *lx = p->lex;
-
-    lexer_consume(lx, TOK_IDENTIFIER, "Expect a function name.");
-    token_t *name = lexer_previous(lx);
-
-    lexer_consume(lx, '(', "Expect '(' after function name.");
-    
-
-    node_t *ident = node_alloc(p, N_IDENT, name->line);
-    ident->ident = name->value;
-
-    node_t *decl = node_alloc(p, N_VARDECL, type->line);
-    decl->vardecl.type = type->value;
-    decl->vardecl.name = ident;
-    decl->vardecl.value = value;
-    return decl;
-}
-
-function  -> "fn" IDENT params IDENT (block | ";")
-node_t *funcdecl(parser_t *p) {
     lexer_t *lx = p->lex;
 
     lexer_consume(lx, TOK_IDENTIFIER, "Expect a type name.");
@@ -92,6 +66,67 @@ node_t *funcdecl(parser_t *p) {
     decl->vardecl.name = ident;
     decl->vardecl.value = value;
     return decl;
+}
+
+/* function  -> "fn" IDENT "(" params ")" IDENT (block | ";") */
+node_t *funcdecl(parser_t *p) {
+    lexer_t *lx = p->lex;
+
+    lexer_consume(lx, TOK_IDENTIFIER, "Expect a function name.");
+    token_t *name = lexer_previous(lx);
+
+    lexer_consume(lx, '(', "Expect '(' after function name.");
+    node_t *params = parse_params(p);
+    lexer_consume(lx, '(', "Expect ')' after function parameters.");
+    
+    str_t type = lexer_peek(lx)->value;
+    lexer_advance(lx);
+
+    node_t *block = parseblock(p);
+
+    node_t *ident = node_alloc(p, N_IDENT, name->line);
+    ident->ident = name->value;
+
+    node_t *fdecl = node_alloc(p, N_FUNC, name->line);
+    fdecl->funcdecl.name = ident->ident;
+    fdecl->funcdecl.params = params;
+    fdecl->funcdecl.type = type;
+    return funcdecl;
+}
+
+/*
+param     -> IDENT IDENT
+   params    -> (param ("," param)*)? 
+*/
+static node_t *parse_param(parser_t *p) {
+    lexer_t *lx = p->lex;
+
+    lexer_consume(lx, TOK_IDENTIFIER, "expected parameter name");
+    node_t *n = node_alloc(p, N_PARAM, lexer_previous(lx)->line);
+    n->param.var = lexer_previous(lx)->value;
+
+    lexer_consume(lx, TOK_IDENTIFIER, "expected parameter type");
+    n->param.type = lexer_previous(lx)->value;
+
+    return n;
+}
+
+node_t *parse_params(parser_t *p) {
+    lexer_t *lx = p->lex;
+    nodelist_t list = {0};
+
+    /* Empty list case */
+    if (lexer_peek(lx)->ttype == TOK_RIGHTPAR) 
+        return NULL;
+
+    nodelist_push(&list, param(p));
+
+    while (lexer_peek(lx)->ttype == TOK_COMMA) {
+        lexer_advance(lx);
+        nodelist_push(&list, parse_param(p));
+    }
+
+    return list.head;
 }
 
 /* stmt      -> ifstmt | whilestmt | block | simple */

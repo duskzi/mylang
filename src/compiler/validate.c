@@ -33,7 +33,7 @@ static symbol_t *lookup(str_t name) {
 static int isnum(type_e t) { return t == T_INT || t == T_FLOAT; }
 static int iscond(type_e t) { return t == T_INT || t == T_BOOL; }
 
-/* Can a value of type 'from' be stored in a variable of type 'to'? */
+/* TODO: check if 'int' to 'float' is valid */
 static int assignable(type_e to, type_e from) {
     return to == from || (to == T_FLOAT && from == T_INT);
 }

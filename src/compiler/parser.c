@@ -72,6 +72,8 @@ node_t *vardecl(parser_t *p) {
 node_t *funcdecl(parser_t *p) {
     lexer_t *lx = p->lex;
 
+    /* TODO: see if I need to check unreacheable Expects */
+    lexer_consume(lx, TOK_FUNC, "Expect 'fn'.");
     lexer_consume(lx, TOK_IDENTIFIER, "Expect a function name.");
     token_t *name = lexer_previous(lx);
 
@@ -95,7 +97,7 @@ node_t *funcdecl(parser_t *p) {
 }
 
 /*
-param     -> IDENT IDENT
+   param     -> IDENT IDENT
    params    -> (param ("," param)*)? 
 */
 static node_t *parse_param(parser_t *p) {

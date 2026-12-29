@@ -1,0 +1,1 @@
+const might be used in a func param when the arg char * will not be changed along the func body

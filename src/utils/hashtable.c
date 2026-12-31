@@ -1,22 +1,23 @@
-#include <stdio.h>
 #include <stdint.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "error.h"
 #include "arena.h"
 
-typedef struct hmobj {
+typedef struct hmobj hmobj_t;
+typedef struct hmap hm_t;
+
+struct hmobj {
     void *value;
     const char *key;
-} hmobj_t;
+};
 
-typedef struct hmap {
+struct hmap {
     hmobj_t **objects;
     arena_t *arena;
     size_t capacity;
     size_t currentsize;
-} hm_t;
+};
 
 #define FNV_OFFSET_BASIS    2166136261u
 #define FNV_PRIME           16777619u
